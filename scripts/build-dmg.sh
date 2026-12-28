@@ -50,9 +50,6 @@ STAGE=dist/stage
 mkdir -p "$STAGE"
 cp -R "$APP" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
-# shortcut: installs up to 1.1.17 update only from a .pkg inside the DMG; this hidden one keeps them updating.
-# Remove once nobody runs 1.1.17 or older.
-pkgbuild --quiet --component "$APP" --install-location /Applications "$STAGE/.update.pkg"
 hdiutil create -volname "Partly" -srcfolder "$STAGE" -ov -format UDZO dist/Partly.dmg >/dev/null
 rm -rf "$STAGE" "$ICONSET"
 echo "dist/Partly.dmg"
