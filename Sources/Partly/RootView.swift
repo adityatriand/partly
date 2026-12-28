@@ -15,10 +15,19 @@ struct RootView: View {
         }
         .frame(minWidth: 1000, minHeight: 680)
         .background(theme.bg)
+        .overlay {
+            if !model.splashDone {
+                SplashView(start: { model.splashStart }, theme: theme)
+            }
+        }
         .environment(\.theme, theme)
         .preferredColorScheme(theme.scheme)
         .task { await model.start() }
         .onAppear {
+            if !model.splashDone {
+                model.splashStart = Date()
+                Splash.schedule(from: model.splashStart) { model.splashDone = true }
+            }
             Brand.applyIcon()
             NSApp.appearance = NSAppearance(named: model.dark ? .darkAqua : .aqua)
         }

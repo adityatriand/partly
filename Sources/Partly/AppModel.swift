@@ -95,6 +95,9 @@ final class AppModel: ObservableObject {
     @Published var lastSuccess: Date?
     @Published var lastError: String?
     @Published var bootError: String?
+    // Reset when the window appears; the window shows up well after launch, so launch time would skip the logo animation.
+    var splashStart = Date()
+    @Published var splashDone = Splash.skipped
     private var lastAttempt: Date?
     private var store: JobStore?
     private var started = false
