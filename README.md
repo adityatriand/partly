@@ -4,7 +4,7 @@
 [![Swift](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)](https://www.swift.org)
 [![SwiftUI](https://img.shields.io/badge/SwiftUI-native-0A84FF)](https://developer.apple.com/xcode/swiftui/)
 [![SQLite](https://img.shields.io/badge/SQLite-local-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org)
-[![License](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey)](#license)
+[![License](https://img.shields.io/badge/license-MIT-blue)](#license)
 
 Remote part-time jobs, kept on your Mac.
 
@@ -89,4 +89,4 @@ The interface is the job list, with details and About in dialogs. Report, empty,
 
 ## License
 
-No license file has been added. All rights reserved.
+[MIT](LICENSE) © 2026 Aditya Tri Ananda. Contributions are accepted under the same license.
