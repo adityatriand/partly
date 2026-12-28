@@ -23,7 +23,7 @@ swift run Check
 
 The Finder name is Partly. The dock icon and the in-app mark come from `Sources/PartlyCore/AppIcon.png`.
 
-`swift run Partly` needs the SwiftUI macro plugin, which ships with Xcode and is not in the Command Line Tools. Without Xcode, compile the app with `swiftc` instead.
+`swift run Partly` runs the app unbundled. The code avoids SwiftUI macros (`@State`, `@Observable`), so the Command Line Tools are enough.
 
 Data lives in:
 
@@ -62,9 +62,28 @@ Jobicy, Remote OK, Arbeitnow, Himalayas, and RemoteJobs.org ask to be named and 
 ```sh
 swift run Check
 swift build --target PartlyCore
+./scripts/build-dmg.sh   # dist/Partly.dmg: Partly.app + an Applications link, version from VERSION
 ```
 
+`build-dmg.sh` builds with `-Onone`, because whole-module `-O` has dropped SwiftUI controls from the binary. `dist/` is never committed.
+
 The interface is the job list, with details and About in dialogs. Report, empty, unavailable, and error states stay in those dialogs. The system font is used. Phone layouts are not a separate target.
+
+## Release
+
+> [!NOTE]
+> Maintainer only. Publishing needs write access to this repository and the Google Drive folder that serves updates. Contributors don't need this section.
+
+Installed copies update themselves: **Check for updates** reads `version.txt` from the public "Partly updates" Drive folder, downloads `Partly-macos-aarch64.dmg`, copies `Partly.app` over the installed one after Partly quits, and reopens it (`Sources/Partly/Update.swift`). `version.txt` is the version on the first line, then `macos-aarch64=<Drive file id of the DMG>`.
+
+```sh
+./scripts/release.sh             # bump the patch, commit, push, build, upload with rclone, write version.txt
+./scripts/release.sh minor       # bump the minor (or major) instead
+./scripts/release.sh --manual    # same through the build, then put the DMG and a ready version.txt in ~/Downloads
+./scripts/release.sh --finish    # after a manual upload: write version.txt with rclone, then delete dist/
+```
+
+The version lives in `VERSION` and the bump commits `Bump to x.y.z.`. The rclone remote is named `partly`, rooted at the Drive folder. Replace files on Drive in place (Manage versions → Upload new version): a second copy gets a new id and breaks updates.
 
 ## Pull requests
 

@@ -14,6 +14,7 @@ Sources/PartlyCore/      Feed parsers (Ingest.swift, Feeds.swift), models (Job.s
 Sources/Partly/          SwiftUI app: AppModel (state + refresh), FindView, DetailView, RootView, Theme, Update
 Sources/Check/main.swift Logic checks run by `swift run Check`
 docs/SOURCES.md          Permission, access, rate limit and evidence rules per feed
+scripts/                 build-dmg.sh (DMG from VERSION), release.sh (maintainer release to the Drive updates folder)
 docs/brand/              Logo sources (icon.svg, lockup.svg); AppIcon.png and LogoLockup.png are exported from them
 ```
 
@@ -22,9 +23,11 @@ docs/brand/              Logo sources (icon.svg, lockup.svg); AppIcon.png and Lo
 ```sh
 swift run Check                  # must pass before every pull request; no network
 swift build --target PartlyCore  # compile the core library
+swift run Partly                 # run the app unbundled
+./scripts/build-dmg.sh           # bundled app in dist/Partly.dmg
 ```
 
-`swift run Partly` needs the SwiftUI macro plugin that ships with Xcode, not with the Command Line Tools. Without Xcode, compile the app with `swiftc`, and build the `Partly` app target without whole-module `-O` (it has dropped SwiftUI controls from the binary). Build outside the repo so no `build/` folder is left behind.
+Don't use SwiftUI macros (`@State`, `@Observable`): the Command Line Tools can't compile them. Build the app without whole-module `-O`; it has dropped SwiftUI controls from the binary (`build-dmg.sh` uses `-Onone`).
 
 ## Conventions and patterns
 
@@ -43,7 +46,7 @@ swift build --target PartlyCore  # compile the core library
 - Don't push Remotive jobs to other job boards (their terms forbid it).
 - Don't add a server, account, telemetry or a third-party package.
 - Don't commit build output (`.build/`, `*.app`, `*.dmg`, `dist/`) or `*.sqlite` files.
-- Don't change the version or the update check in a contribution.
+- Don't change `VERSION`, `scripts/release.sh` or the update check in a contribution.
 - Logo changes go in `docs/brand/*.svg`; re-export `Sources/PartlyCore/AppIcon.png` (512 px) from `icon.svg`, never edit the PNG directly.
 
 ## Branches and commits
