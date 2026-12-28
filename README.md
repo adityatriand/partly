@@ -17,8 +17,6 @@ Listings come from public feeds that allow reuse: [Remotive](https://remotive.co
 
 ## Screenshots
 
-<!-- TODO: add screenshots to docs/screenshots/ -->
-
 ![Job list with sidebar filters](docs/screenshots/job-list.png)
 *Search and filter remote part-time jobs.*
 
