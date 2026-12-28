@@ -98,7 +98,7 @@ struct AboutView: View {
                 .buttonStyle(PlainActionButton())
                 .accessibilityLabel("Close")
             }
-            Text("Version \(Release.version) (\(Release.build))")
+            Text("Version \(Release.version)")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(theme.text)
             Button { Task { await model.checkForUpdate() } } label: {

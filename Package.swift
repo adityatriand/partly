@@ -11,10 +11,10 @@ let package = Package(
     targets: [
         .target(
             name: "PartlyCore",
+            exclude: ["LogoLockup.png"],
             resources: [
                 .copy("AppIcon.png"),
             ],
-            exclude: ["LogoLockup.png"],
             linkerSettings: [.linkedLibrary("sqlite3")]
         ),
         .executableTarget(

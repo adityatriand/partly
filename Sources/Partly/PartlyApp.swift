@@ -1,8 +1,8 @@
 import SwiftUI
 
 enum Release {
-    static let version = "1.1"
-    static let build = "17"
+    // From Info.plist, which scripts/build-dmg.sh writes from the VERSION file; "dev" when run unbundled.
+    static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
 }
 
 @main

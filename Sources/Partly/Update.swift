@@ -40,7 +40,7 @@ enum AppUpdate {
         #endif
     }
 
-    static var currentVersion: String { "\(Release.version).\(Release.build)" }
+    static var currentVersion: String { Release.version }
 
     static func remote() async throws -> PublishedUpdate {
         let data = try await bytes(from: driveDownloadURL(versionFileID))
@@ -128,80 +128,44 @@ enum AppUpdate {
         return URL(string: String(url))
     }
 
-    /// Replaces `/Applications/Partly.app` after this process quits, then clears quarantine.
-    static func beginInstall(dmg: URL) throws {
-        let work = FileManager.default.temporaryDirectory
-            .appendingPathComponent("partly-update-\(UUID().uuidString)", isDirectory: true)
-        try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
-        let place = work.appendingPathComponent("place.sh")
-        let install = work.appendingPathComponent("install.sh")
-        try placeScript.write(to: place, atomically: true, encoding: .utf8)
-        try installScript.write(to: install, atomically: true, encoding: .utf8)
-        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: place.path)
-        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: install.path)
+    // Over this copy, unless it runs from the DMG or a translocated copy.
+    private static var target: String {
+        let path = Bundle.main.bundleURL.path
+        return path.hasPrefix("/Volumes/") || path.contains("/AppTranslocation/") ? "/Applications/Partly.app" : path
+    }
 
+    /// A detached script waits for Partly to quit, copies Partly.app out of the DMG over this copy, and reopens it.
+    static func beginInstall(dmg: URL) throws {
+        let script = FileManager.default.temporaryDirectory.appendingPathComponent("partly-update.sh")
+        try installScript.write(to: script, atomically: true, encoding: .utf8)
         let kick = Process()
         kick.executableURL = URL(fileURLWithPath: "/bin/bash")
         kick.arguments = [
             "-c",
             "nohup /bin/bash \"$0\" \"$1\" \"$2\" \"$3\" >/tmp/partly-update.log 2>&1 &",
-            install.path,
+            script.path,
             String(ProcessInfo.processInfo.processIdentifier),
             dmg.path,
-            work.path,
+            target,
         ]
         try kick.run()
         kick.waitUntilExit()
         guard kick.terminationStatus == 0 else { throw UpdateError.install }
     }
 
-    private static let placeScript = """
-    #!/bin/bash
-    set -euo pipefail
-    APP="$1"
-    xattr -cr "$APP"
-    rm -rf /Applications/Partly.app
-    cp -R "$APP" /Applications/Partly.app
-    xattr -cr /Applications/Partly.app
-    chmod +x /Applications/Partly.app/Contents/MacOS/Partly
-    """
-
     private static let installScript = """
     #!/bin/bash
     set -u
-    PARENT="$1"
-    DMG="$2"
-    WORK="$3"
-    while kill -0 "$PARENT" 2>/dev/null; do
-      sleep 0.3
-    done
-    sleep 0.4
-    if [ -d /Volumes/Partly ]; then
-      hdiutil detach /Volumes/Partly -force >/dev/null 2>&1 || diskutil eject force /Volumes/Partly >/dev/null 2>&1 || true
+    PARENT="$1"; DMG="$2"; TARGET="$3"
+    while kill -0 "$PARENT" 2>/dev/null; do sleep 0.3; done
+    MOUNT=$(mktemp -d /tmp/partly-dmg.XXXXXX)
+    hdiutil attach -nobrowse -readonly -mountpoint "$MOUNT" "$DMG" >/dev/null || exit 1
+    PLACE="rm -rf '$TARGET' && cp -R '$MOUNT/Partly.app' '$TARGET' && xattr -cr '$TARGET'"
+    if ! /bin/bash -c "$PLACE"; then
+      osascript -e "do shell script \\"$PLACE\\" with administrator privileges" || { hdiutil detach "$MOUNT" -force >/dev/null; exit 1; }
     fi
-    ATTACH=$(hdiutil attach -nobrowse -readonly "$DMG") || exit 1
-    MOUNT=$(printf '%s\\n' "$ATTACH" | sed -n 's/.*\\(\\/Volumes\\/.*\\)/\\1/p' | tail -1)
-    if [ -z "$MOUNT" ]; then
-      exit 1
-    fi
-    PKG=$(find "$MOUNT" -name '*.pkg' -maxdepth 2 | head -1)
-    if [ -z "$PKG" ]; then
-      hdiutil detach "$MOUNT" >/dev/null 2>&1 || true
-      exit 1
-    fi
-    pkgutil --expand-full "$PKG" "$WORK/pkg" || exit 1
-    APP=$(find "$WORK/pkg" -name 'Partly.app' -type d | head -1)
-    if [ -z "$APP" ]; then
-      hdiutil detach "$MOUNT" >/dev/null 2>&1 || true
-      exit 1
-    fi
-    if ! /bin/bash "$WORK/place.sh" "$APP"; then
-      osascript -e "do shell script \\"/bin/bash '$WORK/place.sh' '$APP'\\" with administrator privileges" || {
-        hdiutil detach "$MOUNT" >/dev/null 2>&1 || true
-        exit 1
-      }
-    fi
-    hdiutil detach "$MOUNT" >/dev/null 2>&1 || true
-    open /Applications/Partly.app
+    hdiutil detach "$MOUNT" -force >/dev/null
+    rm -f "$DMG"
+    open "$TARGET"
     """
 }
