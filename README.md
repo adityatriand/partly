@@ -30,9 +30,7 @@ Listings come from public feeds that allow reuse: [Remotive](https://remotive.co
 
 ## Download
 
-<!-- TODO: publish the DMG on GitHub Releases and confirm this link -->
-
-[Download the latest Partly for macOS](https://github.com/adityatriand/partly/releases/latest)
+**[Download Partly for macOS](https://drive.google.com/drive/folders/1tdIqAi5r7Fne3EyZzdigsyvutnChMmIz)** (Google Drive folder; get `Partly-macos-aarch64.dmg`, for Apple Silicon)
 
 - macOS 14 or later
 - Once installed, use **Check for updates** in the app to get new versions.
